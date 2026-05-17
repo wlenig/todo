@@ -12,4 +12,5 @@ model Todo {
   title String
   description String?
   completed Boolean @default(false)
+  isDeleted Boolean @default(false)
 }

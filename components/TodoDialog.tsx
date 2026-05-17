@@ -26,7 +26,7 @@ const TodoDialog = ({ ref, initial, onSubmit }: TodoDialogProps) => {
         <dialog
             ref={ref}
             onClose={() => formRef.current?.reset()}
-            className="m-auto p-4 rounded backdrop:bg-black/40"
+            className="m-auto p-4 rounded-xl backdrop:bg-black/40"
         >
             <form
                 ref={formRef}

@@ -17,5 +17,5 @@ export async function updateTodo(id: number, input: TodoDraft) {
 }
 
 export async function deleteTodo(id: number) {
-    await prisma.todo.delete({ where: { id } });
+    await prisma.todo.update({ where: { id }, data: { isDeleted: true } });
 }

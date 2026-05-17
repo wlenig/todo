@@ -2,7 +2,10 @@ import TodoListContainer from "@/components/TodoListContainer";
 import { prisma } from "@/lib/prisma";
 
 export default async function Home() {
-  const todos = await prisma.todo.findMany({ orderBy: { id: "asc" } });
+  const todos = await prisma.todo.findMany({
+    where: { isDeleted: false },
+    orderBy: { id: "asc" },
+  });
 
   return (
     <main className="flex flex-col">
