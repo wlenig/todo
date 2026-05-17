@@ -1,36 +1,52 @@
 "use client";
 
-export type TodoListItem = TodoItem & {
-    delete: () => void,
-    updateStatus: (status: boolean) => void,
-}
+import type { Todo } from "@/lib/types";
 
-type TodoListProps = {
-    todos: TodoListItem[]
-}
+type TodoItemProps = {
+    todo: Todo,
+    onToggle: (id: number, completed: boolean) => void,
+    onDelete: (id: number) => void,
+};
 
-const TodoItem = (todo: TodoListItem) => (
-    <li key={todo.title} className="flex gap-2">
-        <div>
-            <input type="checkbox" onChange={(e) => todo.updateStatus(e.target.checked)} />
-            {/* <button onClick={todo.delete}>Delete</button> */}
-        </div>
-        <div className="flex flex-col">
-            <h3>{todo.title}</h3>
-            {todo.details && (
-                <p className="italic text-sm">{todo.details}</p>
+const TodoItem = ({ todo, onToggle, onDelete }: TodoItemProps) => (
+    <li className="flex gap-2">
+        <input
+            type="checkbox"
+            checked={todo.completed}
+            onChange={(e) => onToggle(todo.id, e.target.checked)}
+        />
+        <div className="flex flex-col flex-1">
+            <h3 className={todo.completed ? "line-through text-gray-500" : ""}>
+                {todo.title}
+            </h3>
+            {todo.description && (
+                <p className="italic text-sm">{todo.description}</p>
             )}
         </div>
+        <button onClick={() => onDelete(todo.id)}>Delete</button>
     </li>
-)
+);
 
-const TodoList = ({ todos }: TodoListProps) => (
+type TodoListProps = {
+    todos: Todo[],
+    onToggle: (id: number, completed: boolean) => void,
+    onDelete: (id: number) => void,
+};
+
+const TodoList = ({ todos, onToggle, onDelete }: TodoListProps) => (
     <div>
         <h2 className="text-lg font-bold">Todo</h2>
         <ul>
-            {todos.map(TodoItem)}
+            {todos.map((todo) => (
+                <TodoItem
+                    key={todo.id}
+                    todo={todo}
+                    onToggle={onToggle}
+                    onDelete={onDelete}
+                />
+            ))}
         </ul>
     </div>
-)
+);
 
 export default TodoList;

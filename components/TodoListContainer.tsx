@@ -1,63 +1,50 @@
 "use client";
 
-import { useState } from "react";
+import { startTransition } from "react";
+import { createTodo, deleteTodo, setCompleted } from "@/app/actions";
+import type { Todo, TodoDraft } from "@/lib/types";
+import { useOptimisticList } from "@/lib/useOptimisticList";
 import TodoList from "./TodoList";
 
-const startingTodos = [
-    {
-        id: 0,
-        title: "Do the dishes",
-        details: "Use the new soap",
-        completed: false,
-    },
-    {
-        id: 1,
-        title: "Wash the dog",
-        completed: false,
-    },
-    {
-        id: 2,
-        title: "Do laundry",
-        completed: false,
-    },
-    {
-        id: 3,
-        title: "Feed fish",
-        completed: false,
-    },
-];
+type TodoListContainerProps = {
+    todos: Todo[],
+};
 
-const TodoListContainer = () => {
-    const [todos, setTodos] = useState<TodoItem[]>(startingTodos);
+const TodoListContainer = ({ todos }: TodoListContainerProps) => {
+    const { items, mutate, setItems } = useOptimisticList(todos);
 
-    const upsertTodo = (todo: TodoItem) => {
-        const index = todos.findIndex((other) => other.id == todo.id);
-        if (index == -1) {
-            setTodos((todos) => [...todos, todo]);
-            console.log("Pushing todo ", todo);
-        } else {
-            setTodos((todos) => {
-                todos[index] = todo;
-                return todos;
-            })
-            console.log("Updating todo ", index, todo);
-        }
-    };
-    const deleteTodo = (id: number) => {
-        setTodos((todos) => todos.filter((todo) => todo.id != id));
-    };
+    const handleToggle = (id: number, completed: boolean) =>
+        mutate(
+            (ts) => ts.map((t) => (t.id === id ? { ...t, completed } : t)),
+            () => setCompleted(id, completed)
+        );
+
+    const handleDelete = (id: number) =>
+        mutate(
+            (ts) => ts.filter((t) => t.id !== id),
+            () => deleteTodo(id)
+        );
+
+    const handleCreate = (draft: TodoDraft) =>
+        startTransition(async () => {
+            const created = await createTodo(draft);
+            setItems((prev) => [...prev, created]);
+        });
 
     return (
-        <TodoList 
-            todos={todos.map((todo) => (
-                {
-                    ...todo,
-                    delete: () => deleteTodo(todo.id),
-                    updateStatus: (status) => upsertTodo({...todo, completed: status})
-                }
-            ))}
-        />
-    )
-}
+        <div className="flex flex-col gap-4">
+            {/* <NewTodoDialog
+                open={dialogOpen}
+                onClose={() => setDialogOpen(false)}
+                onSubmit={handleCreate}
+            /> */}
+            <TodoList
+                todos={items}
+                onToggle={handleToggle}
+                onDelete={handleDelete}
+            />
+        </div>
+    );
+};
 
 export default TodoListContainer;
