@@ -2,13 +2,18 @@
 
 import { prisma } from "@/lib/prisma";
 import type { TodoDraft } from "@/lib/types";
+import { parseTodoDraft } from "@/lib/validation";
 
-export async function createTodo(draft: TodoDraft) {
-    return prisma.todo.create({ data: draft });
+export async function createTodo(input: TodoDraft) {
+    return prisma.todo.create({ data: parseTodoDraft(input) });
 }
 
 export async function setCompleted(id: number, completed: boolean) {
     await prisma.todo.update({ where: { id }, data: { completed } });
+}
+
+export async function updateTodo(id: number, input: TodoDraft) {
+    return prisma.todo.update({ where: { id }, data: parseTodoDraft(input) });
 }
 
 export async function deleteTodo(id: number) {

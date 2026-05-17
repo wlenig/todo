@@ -6,9 +6,10 @@ type TodoItemProps = {
     todo: Todo,
     onToggle: (id: number, completed: boolean) => void,
     onDelete: (id: number) => void,
+    onEdit: (todo: Todo) => void,
 };
 
-const TodoItem = ({ todo, onToggle, onDelete }: TodoItemProps) => (
+const TodoItem = ({ todo, onToggle, onDelete, onEdit }: TodoItemProps) => (
     <li className="flex gap-2">
         <input
             type="checkbox"
@@ -23,6 +24,7 @@ const TodoItem = ({ todo, onToggle, onDelete }: TodoItemProps) => (
                 <p className="italic text-sm">{todo.description}</p>
             )}
         </div>
+        <button onClick={() => onEdit(todo)}>Edit</button>
         <button onClick={() => onDelete(todo.id)}>Delete</button>
     </li>
 );
@@ -31,9 +33,10 @@ type TodoListProps = {
     todos: Todo[],
     onToggle: (id: number, completed: boolean) => void,
     onDelete: (id: number) => void,
+    onEdit: (todo: Todo) => void,
 };
 
-const TodoList = ({ todos, onToggle, onDelete }: TodoListProps) => (
+const TodoList = ({ todos, onToggle, onDelete, onEdit }: TodoListProps) => (
     <div>
         <h2 className="text-lg font-bold">Todo</h2>
         <ul>
@@ -43,6 +46,7 @@ const TodoList = ({ todos, onToggle, onDelete }: TodoListProps) => (
                     todo={todo}
                     onToggle={onToggle}
                     onDelete={onDelete}
+                    onEdit={onEdit}
                 />
             ))}
         </ul>
