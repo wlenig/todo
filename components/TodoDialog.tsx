@@ -8,9 +8,10 @@ type TodoDialogProps = {
     ref?: Ref<HTMLDialogElement>,
     initial?: Todo,
     onSubmit: (draft: TodoDraft) => void,
+    onDelete?: () => void,
 };
 
-const TodoDialog = ({ ref, initial, onSubmit }: TodoDialogProps) => {
+const TodoDialog = ({ ref, initial, onSubmit, onDelete }: TodoDialogProps) => {
     const formRef = useRef<HTMLFormElement>(null);
 
     const handleAction = (formData: FormData) => {
@@ -26,7 +27,7 @@ const TodoDialog = ({ ref, initial, onSubmit }: TodoDialogProps) => {
         <dialog
             ref={ref}
             onClose={() => formRef.current?.reset()}
-            className="m-auto p-4 rounded-xl backdrop:bg-black/40"
+            className="m-auto p-4 w-full max-w-md rounded-xl backdrop:bg-black/40"
         >
             <form
                 ref={formRef}
@@ -50,6 +51,11 @@ const TodoDialog = ({ ref, initial, onSubmit }: TodoDialogProps) => {
                     className="border p-1"
                 />
                 <div className="flex gap-2 justify-end">
+                    {onDelete && (
+                        <button type="button" onClick={onDelete} className="mr-auto">
+                            Delete
+                        </button>
+                    )}
                     <button
                         type="button"
                         onClick={(e) => e.currentTarget.closest("dialog")?.close()}

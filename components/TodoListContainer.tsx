@@ -1,9 +1,10 @@
 "use client";
 
 import { startTransition, useRef, useState } from "react";
-import { createTodo, deleteTodo, setCompleted, updateTodo } from "@/app/actions";
+import { createTodo, deleteTodo, setCompleted, setHidden, updateTodo } from "@/app/actions";
 import type { Todo, TodoDraft } from "@/lib/types";
 import { useOptimisticList } from "@/lib/useOptimisticList";
+import Collapsible from "./Collapsible";
 import TodoDialog from "./TodoDialog";
 import TodoList from "./TodoList";
 
@@ -22,11 +23,19 @@ const TodoListContainer = ({ todos }: TodoListContainerProps) => {
             () => setCompleted(id, completed)
         );
 
-    const handleDelete = (id: number) =>
+    const handleSetHidden = (id: number, isHidden: boolean) =>
+        mutate(
+            (ts) => ts.map((t) => (t.id === id ? { ...t, isHidden } : t)),
+            () => setHidden(id, isHidden)
+        );
+
+    const handleDelete = (id: number) => {
+        dialogRef.current?.close();
         mutate(
             (ts) => ts.filter((t) => t.id !== id),
             () => deleteTodo(id)
         );
+    };
 
     const openCreate = () => {
         setEditing(undefined);
@@ -54,6 +63,10 @@ const TodoListContainer = ({ todos }: TodoListContainerProps) => {
         }
     };
 
+    const visible: Todo[] = [];
+    const hidden: Todo[] = [];
+    items.forEach((t) => (t.isHidden ? hidden : visible).push(t));
+
     return (
         <div className="flex flex-col gap-4">
             <h2 className="text-lg font-bold">Todo</h2>
@@ -61,14 +74,21 @@ const TodoListContainer = ({ todos }: TodoListContainerProps) => {
                 ref={dialogRef}
                 initial={editing}
                 onSubmit={handleSubmit}
+                onDelete={editing ? () => handleDelete(editing.id) : undefined}
             />
             <TodoList
-                todos={items}
+                todos={visible}
                 onToggle={handleToggle}
-                onDelete={handleDelete}
+                onHide={(id) => handleSetHidden(id, true)}
                 onEdit={openEdit}
             />
             <button className="self-start" onClick={openCreate}>New</button>
+            <Collapsible title="Hidden">
+                <TodoList
+                    todos={hidden}
+                    onUnhide={(id) => handleSetHidden(id, false)}
+                />
+            </Collapsible>
         </div>
     );
 };

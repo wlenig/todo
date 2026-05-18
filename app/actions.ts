@@ -16,6 +16,10 @@ export async function updateTodo(id: number, input: TodoDraft) {
     return prisma.todo.update({ where: { id }, data: parseTodoDraft(input) });
 }
 
+export async function setHidden(id: number, isHidden: boolean) {
+    await prisma.todo.update({ where: { id }, data: { isHidden } });
+}
+
 export async function deleteTodo(id: number) {
     await prisma.todo.update({ where: { id }, data: { isDeleted: true } });
 }
