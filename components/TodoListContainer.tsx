@@ -29,6 +29,15 @@ const TodoListContainer = ({ todos }: TodoListContainerProps) => {
             () => setHidden(id, isHidden)
         );
 
+    const handleHideCompleted = () => {
+        const ids = items.filter((t) => t.completed && !t.isHidden).map((t) => t.id);
+        if (ids.length === 0) return;
+        mutate(
+            (ts) => ts.map((t) => (ids.includes(t.id) ? { ...t, isHidden: true } : t)),
+            () => Promise.all(ids.map((id) => setHidden(id, true)))
+        );
+    };
+
     const handleDelete = (id: number) => {
         dialogRef.current?.close();
         mutate(
@@ -66,10 +75,19 @@ const TodoListContainer = ({ todos }: TodoListContainerProps) => {
     const visible: Todo[] = [];
     const hidden: Todo[] = [];
     items.forEach((t) => (t.isHidden ? hidden : visible).push(t));
+    const finished = visible.filter((t) => t.completed).length;
 
     return (
         <div className="flex flex-col gap-4">
-            <h2 className="text-lg font-bold">Todo</h2>
+            <div className="flex justify-between">
+                <h2 className="text-lg">
+                    <span className="font-bold">Todo</span>
+                    <span className="text-gray-500"> ({finished}/{visible.length})</span>
+                </h2>
+                <button onClick={handleHideCompleted} disabled={finished === 0}>
+                    Hide completed
+                </button>
+            </div>
             <TodoDialog
                 ref={dialogRef}
                 initial={editing}
