@@ -10,12 +10,13 @@ type TodoItemProps = {
 };
 
 const TodoItem = ({ todo, onToggle, onDelete, onEdit }: TodoItemProps) => (
-    <li className="flex gap-2 items-start ">
+    <li className="flex gap-2 items-start">
         <label className="flex h-lh items-center">
             <input
                 type="checkbox"
                 checked={todo.completed}
                 onChange={(e) => onToggle(todo.id, e.target.checked)}
+                className="h-4 w-4"
             />
         </label>
         <div className="flex flex-col flex-1">
@@ -39,7 +40,7 @@ type TodoListProps = {
 };
 
 const TodoList = ({ todos, onToggle, onDelete, onEdit }: TodoListProps) => (
-    <ul>
+    <ul className="flex flex-col gap-2">
         {todos.map((todo) => (
             <TodoItem
                 key={todo.id}

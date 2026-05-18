@@ -39,7 +39,8 @@ const TodoDialog = ({ ref, initial, onSubmit }: TodoDialogProps) => {
                     placeholder="Title"
                     defaultValue={initial?.title ?? ""}
                     required
-                    minLength={1}
+                    pattern=".*\S.*"
+                    title="Title can't be blank"
                     className="border p-1"
                 />
                 <textarea

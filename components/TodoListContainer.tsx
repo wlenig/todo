@@ -57,7 +57,6 @@ const TodoListContainer = ({ todos }: TodoListContainerProps) => {
     return (
         <div className="flex flex-col gap-4">
             <h2 className="text-lg font-bold">Todo</h2>
-            <button className="self-start" onClick={openCreate}>New</button>
             <TodoDialog
                 ref={dialogRef}
                 initial={editing}
@@ -69,6 +68,7 @@ const TodoListContainer = ({ todos }: TodoListContainerProps) => {
                 onDelete={handleDelete}
                 onEdit={openEdit}
             />
+            <button className="self-start" onClick={openCreate}>New</button>
         </div>
     );
 };
