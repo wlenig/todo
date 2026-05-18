@@ -2,12 +2,15 @@
 
 import type { Todo } from "@/lib/types";
 
-type TodoItemProps = {
-    todo: Todo,
+type TodoItemCallbacks = {
     onToggle?: (id: number, completed: boolean) => void,
     onHide?: (id: number) => void,
     onUnhide?: (id: number) => void,
     onEdit?: (todo: Todo) => void,
+}
+
+type TodoItemProps = TodoItemCallbacks & {
+    todo: Todo
 };
 
 const TodoItem = ({ todo, onToggle, onHide, onUnhide, onEdit }: TodoItemProps) => (
@@ -36,12 +39,8 @@ const TodoItem = ({ todo, onToggle, onHide, onUnhide, onEdit }: TodoItemProps) =
     </li>
 );
 
-type TodoListProps = {
-    todos: Todo[],
-    onToggle?: (id: number, completed: boolean) => void,
-    onHide?: (id: number) => void,
-    onUnhide?: (id: number) => void,
-    onEdit?: (todo: Todo) => void,
+type TodoListProps = TodoItemCallbacks &{
+    todos: Todo[]
 };
 
 const TodoList = ({ todos, onToggle, onHide, onUnhide, onEdit }: TodoListProps) => (
@@ -51,7 +50,7 @@ const TodoList = ({ todos, onToggle, onHide, onUnhide, onEdit }: TodoListProps) 
                 key={todo.id}
                 todo={todo}
                 onToggle={onToggle}
-                onHide={onHide}
+                onHide={ onHide}
                 onUnhide={onUnhide}
                 onEdit={onEdit}
             />

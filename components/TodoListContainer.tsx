@@ -21,55 +21,71 @@ const TodoListContainer = ({ todos }: TodoListContainerProps) => {
     const dialogRef = useRef<HTMLDialogElement>(null);
     const [editing, setEditing] = useState<Todo | undefined>(undefined);
 
-    const handleToggle = (id: number, completed: boolean) => {
+    // Run optimistic update then server action in a transition
+    const run = (updater: Updater, action: () => Promise<unknown>) => {
         startTransition(async () => {
-            applyOptimistic((ts) => ts.map((t) => (t.id === id ? { ...t, completed } : t)));
-            await setCompleted(id, completed);
+            applyOptimistic(updater);
+            await action();
         });
     };
 
-    const handleSetHidden = (id: number, isHidden: boolean) => {
-        startTransition(async () => {
-            applyOptimistic((ts) => ts.map((t) => (t.id === id ? { ...t, isHidden } : t)));
-            await setHidden(id, isHidden);
-        });
-    };
+    // Toggle completed status
+    const handleToggle = (id: number, completed: boolean) => (
+        run(
+            (ts) => ts.map((t) => (t.id === id ? { ...t, completed } : t)),
+            () => setCompleted(id, completed),
+        )
+    );
 
+    // Set hidden status
+    const handleSetHidden = (id: number, isHidden: boolean) => (
+        run(
+            (ts) => ts.map((t) => (t.id === id ? { ...t, isHidden } : t)),
+            () => setHidden(id, isHidden),
+        )
+    )
+
+    // Hide all completed todos
     const handleHideCompleted = () => {
         if (finished === 0) return;
-        startTransition(async () => {
-            applyOptimistic((ts) => ts.map((t) => (t.completed && !t.isHidden ? { ...t, isHidden: true } : t)));
-            await hideCompletedTodos();
-        });
+        run(
+            (ts) => ts.map((t) => (t.completed && !t.isHidden ? { ...t, isHidden: true } : t)),
+            () => hideCompletedTodos(),
+        );
     };
 
+    // Delete a todo
     const handleDelete = (id: number) => {
         dialogRef.current?.close();
-        startTransition(async () => {
-            applyOptimistic((ts) => ts.filter((t) => t.id !== id));
-            await deleteTodo(id);
-        });
+        run(
+            (ts) => ts.filter((t) => t.id !== id),
+            () => deleteTodo(id),
+        );
     };
 
+    // Open create dialog
     const openCreate = () => {
         setEditing(undefined);
         dialogRef.current?.showModal();
     };
 
+    // Open edit dialog
     const openEdit = (todo: Todo) => {
         setEditing(todo);
         dialogRef.current?.showModal();
     };
 
+    // Handle create or update submission
     const handleSubmit = (draft: TodoDraft) => {
         dialogRef.current?.close();
         if (editing) {
             const id = editing.id;
-            startTransition(async () => {
-                applyOptimistic((ts) => ts.map((t) => (t.id === id ? { ...t, ...draft } : t)));
-                await updateTodo(id, draft);
-            });
+            run(
+                (ts) => ts.map((t) => (t.id === id ? { ...t, ...draft } : t)),
+                () => updateTodo(id, draft),
+            );
         } else {
+            // Use a negative timestamp as a temporary ID for the optimistic todo
             const optimisticTodo: Todo = {
                 id: -Date.now(),
                 title: draft.title,
@@ -78,10 +94,10 @@ const TodoListContainer = ({ todos }: TodoListContainerProps) => {
                 isHidden: false,
                 isDeleted: false,
             };
-            startTransition(async () => {
-                applyOptimistic((ts) => [...ts, optimisticTodo]);
-                await createTodo(draft);
-            });
+            run(
+                (ts) => [...ts, optimisticTodo],
+                () => createTodo(draft),
+            );
         }
     };
 
